@@ -373,6 +373,17 @@ splitter is built once per pattern and flags.
   `regexp.js` at steady state: 16.4 → 14.7 s. What it still costs over Rhino 1.9.1 is in the matcher, with no
   single hotspot.
 
+### Typed array element writes
+
+A write to a typed array element checked the bounds two or three times, each time recomputing where the view ends in
+its buffer (needed for the resizable buffers of ES2024), and converted a number that already was one. A view of fixed
+length on a buffer that cannot be resized now compares the index with its length, and the bounds are checked once,
+after the value is converted, as the specification orders it.
+
+- **Applies to:** both modes, all versions.
+- **Gain:** writes through call sites that see several kinds of typed arrays −25%; Octane `gbemu` +5.7% under
+  `VERSION_ES6`, level under `VERSION_ECMASCRIPT`.
+
 ### Other built-ins
 
 - **Lazy built-ins stay lazy.** Initializing a scope built every lazily loaded constructor (`Map`, `Set`,
