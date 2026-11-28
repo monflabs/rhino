@@ -107,8 +107,6 @@ it documents. Port the logic, not the code structure, and keep the differences i
 
 ### Workflow
 
-- [MONFLABS_PLAN.md](MONFLABS_PLAN.md) is the plan: scope, milestone order, the definition of done for a feature, the
-  decision protocol and the status tracker. Follow it in order and keep its tracker and decision table up to date.
 - [CHANGELOG_MONFLABS.md](CHANGELOG_MONFLABS.md) gets an entry for every change to the engine.
 - `python3 tests/test262-status.py [--by-feature] [--by-dir N]` reports the in-scope test262 pass rate.
 - Scope is ES2026 minus Nashorn's exclusions: proper tail calls, `staging/`, `intl402/` and post-ES2026 proposals.

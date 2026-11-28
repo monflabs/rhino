@@ -1,7 +1,6 @@
 # Backward compatibility
 
-This fork of Rhino (`org.monflabs.mozilla`) moves the engine toward ECMAScript 2026 (see
-[MONFLABS_PLAN.md](MONFLABS_PLAN.md)). This document lists every change that can make code or an embedding behave
+This fork of Rhino (`org.monflabs.mozilla`) moves the engine toward ECMAScript 2026. This document lists every change that can make code or an embedding behave
 differently from **stock Rhino 1.9.0**, so that upgrading is a deliberate, informed step. It is updated with each
 change; [CHANGELOG_MONFLABS.md](CHANGELOG_MONFLABS.md) has the full history.
 

@@ -2,7 +2,7 @@
 
 Changes made in the `org.monflabs.mozilla` fork of Rhino, newest first. Each entry says what changed, why, which
 test262 slice moved, which behavior is gated by `Context.VERSION_ECMASCRIPT`, and the performance impact when
-relevant. The plan these changes follow is in [MONFLABS_PLAN.md](MONFLABS_PLAN.md). The entries before plan G
+relevant. The entries before plan G
 (2026-10-13) cite `BACKWARD_COMPATIBILITY.md` 2.1 to 2.46 by the numbers of the time: these are 1.17 to 1.62 today.
 
 ## Potential future changes
@@ -34,7 +34,7 @@ Effort: large, a rewrite of the object model. It is not observable, so it would 
 ### Language versions
 
 Removing the `isLatestEcmaScript()` gates and deciding what remains of the JavaScript 1.x versions are recorded as
-future work in the M15 status of [MONFLABS_PLAN.md](MONFLABS_PLAN.md).
+future work.
 
 ## 2026.0
 
@@ -76,6 +76,11 @@ compiled `VERSION_ES6` +8% to +12%. Timed phase by phase, every phase was slower
   with no single hotspot (an attempt dropped, `OPTIMIZATION_DROPPED.md`), and compiled `VERSION_ES6`, level once warm,
   which the gate measures before the JIT has compiled the larger compiler. Their bands are 30% and 15%, kept by a
   recalibration (`ACCEPTED` in `buildtools/perf-calibrate.py`). Gate at the end: +9.6%, +4.2% and +8.3%, no regression.
+
+### `MONFLABS_PLAN.md` removed (2026-11-26)
+
+The plan is obsolete. The links to it in `AGENTS.md`, `BACKWARD_COMPATIBILITY.md`, `OPTIMIZATION.md`, the documentation site
+and `doc/CONFORMANCE_MONFLABS.md` are removed. The entries below that name it are history.
 
 ### Playground: the URL names the sample (2026-11-25)
 

@@ -4,7 +4,7 @@
 Derived from test262 front matter and tests/testsrc/test262.properties, without
 running the suite. A file is counted as: pass, fail (listed as failing), partial
 (failing in strict or non-strict only), skipped (skipped folder, unsupported
-feature or module flag) or out-of-scope (see MONFLABS_PLAN.md).
+feature or module flag) or out-of-scope.
 
     python3 tests/test262-status.py [--by-feature] [--by-dir N]
 """
@@ -19,7 +19,7 @@ PROPS = os.path.join(ROOT, "tests/testsrc/test262.properties")
 SUITE = os.path.join(
     ROOT, "tests/src/test/java/org/monflabs/mozilla/javascript/tests/Test262SuiteTest.java")
 
-# Permanently out of scope for the ES2026 target (see MONFLABS_PLAN.md, "Scope").
+# Permanently out of scope for the ES2026 target (see AGENTS.md, "Workflow").
 OUT_OF_SCOPE_FEATURES = {
     "tail-call-optimization", "Temporal", "explicit-resource-management", "import-defer",
     "Atomics.pause", "ShadowRealm", "decorators", "joint-iteration", "immutable-arraybuffer",

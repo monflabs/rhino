@@ -173,6 +173,5 @@ The detailed records are in the fork's repository:
 [BACKWARD_COMPATIBILITY.md](https://github.com/monflabs/rhino/blob/monflabs_enhancements/BACKWARD_COMPATIBILITY.md)
 (every incompatibility, with examples),
 [OPTIMIZATION.md](https://github.com/monflabs/rhino/blob/monflabs_enhancements/OPTIMIZATION.md)
-(every optimization, with measurements) and
-[MONFLABS_PLAN.md](https://github.com/monflabs/rhino/blob/monflabs_enhancements/MONFLABS_PLAN.md)
-(the plan and its status).
+(every optimization, with measurements).
+

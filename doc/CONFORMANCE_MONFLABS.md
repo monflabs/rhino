@@ -1,7 +1,7 @@
 # test262 conformance of the MONFLABS fork
 
 Under `Context.VERSION_ECMASCRIPT`, this fork passes the test262 suite in its scope, ES2026 without the exclusions of
-[MONFLABS_PLAN.md](../MONFLABS_PLAN.md) (proper tail calls, `staging/`, `intl402/` and the proposals after ES2026),
+Nashorn (proper tail calls, `staging/`, `intl402/` and the proposals after ES2026),
 except for the tests listed here, each group with its documented reason. `tests/testsrc/test262.properties` lists
 every failing test; `python3 tests/test262-status.py` gives the current numbers (99.2% of 42,616 tests on
 2026-11-10).

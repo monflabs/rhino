@@ -4,8 +4,7 @@ This document describes the performance work of this fork of Rhino: each optimiz
 mechanism behind it, the conditions under which it applies, how it stays correct when a script changes what it relied
 on, and what it gained. The experiments that measured no gain are in
 [OPTIMIZATION_DROPPED.md](OPTIMIZATION_DROPPED.md), so that they are not tried again.
-[CHANGELOG_MONFLABS.md](CHANGELOG_MONFLABS.md) has the history and [MONFLABS_PLAN.md](MONFLABS_PLAN.md) the plan
-(milestones M14, M16 and M17).
+[CHANGELOG_MONFLABS.md](CHANGELOG_MONFLABS.md) has the history.
 
 ## Principles
 
@@ -1066,4 +1065,4 @@ machine and the JVM they were measured on.
 ## Second pass (M16)
 
 A code analysis (2026-10-19) of the call path, the object model, the code generated under `VERSION_ECMASCRIPT` and
-the built-ins found the items listed in `MONFLABS_PLAN.md` (M16). Each item is documented here when it is done.
+the built-ins found the items of milestone M16. Each item is documented here when it is done.
