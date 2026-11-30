@@ -40,6 +40,16 @@ future work.
 
 The Maven version is `2026.0` (it was `2.0.0-SNAPSHOT`).
 
+### Playground: the Documentation button (2026-11-30)
+
+Not gated, no engine change.
+
+- The browser playground's link to the documentation was an element of the page laid over the top right corner,
+  above the playground's own windows: it hid the controls of the debugger window's title bar. The link is gone; a
+  **Documentation** button at the right end of the toolbar opens the documentation, in a new tab of the browser
+  (`PlaygroundCheerpJ.openDocumentation`, implemented by the page) or, for the desktop application, in the system's
+  browser (`PlaygroundFrame.onDocumentation` sets how).
+
 ### Debugger: closures, watched objects and the window's layout (2026-11-30)
 
 Not gated, no change of language behavior. Tests: `RhinoDebuggerScopesTest`, `WatchPanelTest`, `DebuggerPanelTest`.

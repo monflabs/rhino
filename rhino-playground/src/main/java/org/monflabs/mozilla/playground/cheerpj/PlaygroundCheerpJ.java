@@ -5,7 +5,9 @@
 package org.monflabs.mozilla.playground.cheerpj;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import org.monflabs.mozilla.playground.Playground;
+import org.monflabs.mozilla.playground.ui.PlaygroundFrame;
 
 /**
  * The playground as CheerpJ runs it in a web page: the desktop application, undecorated and
@@ -33,6 +35,19 @@ public final class PlaygroundCheerpJ {
                     frame.interpretedOnly(
                             "Interpreted only in the browser: CheerpJ cannot link the call sites"
                                     + " (invokedynamic) of the compiled classes");
+                    // the page opens the documentation site in a browser tab of its own
+                    frame.onDocumentation(
+                            () -> {
+                                if (openDocumentation() == 0) {
+                                    JOptionPane.showMessageDialog(
+                                            frame,
+                                            "The browser blocked the new tab: the documentation"
+                                                    + " is at "
+                                                    + PlaygroundFrame.DOCUMENTATION,
+                                            "Documentation",
+                                            JOptionPane.INFORMATION_MESSAGE);
+                                }
+                            });
                     frame.noExternalDebugger(
                             "Not in the browser: a web page cannot accept the connection of"
                                     + " Chrome DevTools or an IDE. Run the desktop playground to"
@@ -49,4 +64,12 @@ public final class PlaygroundCheerpJ {
      * @param title the sample's title
      */
     static native void showInUrl(String name, String title);
+
+    /**
+     * Opens the documentation site in a new tab. Implemented in JavaScript by the page
+     * (playground/index.html).
+     *
+     * @return 1 when the tab opened, 0 when the browser blocked it
+     */
+    static native int openDocumentation();
 }

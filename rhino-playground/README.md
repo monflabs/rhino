@@ -36,6 +36,8 @@ of Chrome DevTools or an IDE. **Debug**, whose window runs in the page, works th
   behaviour of stock Rhino).
 - **Compiled** or **Interpreted**: Rhino's class compiler or its interpreter.
 - **Auto-run** runs again half a second after an edit.
+- **Documentation**, at the right end of the toolbar, opens the documentation site in a browser: the
+  system's for the desktop application, a new tab of the page in the browser.
 
 A source with `import` or `export` statements, or a top-level `await`, runs as a module (ES2026
 only).

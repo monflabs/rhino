@@ -21,16 +21,6 @@
         background: #ffffff;
         color: #555555;
       }
-      #bar {
-        position: fixed;
-        top: 0;
-        right: 0;
-        z-index: 10;
-        padding: 4px 10px;
-        font-size: 12px;
-        background: rgba(255, 255, 255, 0.85);
-        border-bottom-left-radius: 6px;
-      }
       #loading {
         position: absolute;
         top: 40%;
@@ -46,16 +36,9 @@
         background: #1e1e1e;
         color: #aaaaaa;
       }
-      body.dark #bar {
-        background: rgba(40, 40, 40, 0.85);
-      }
-      body.dark #bar a {
-        color: #8ab4f8;
-      }
     </style>
   </head>
   <body>
-    <div id="bar"><a href="../">Monflabs Rhino documentation</a></div>
     <div id="loading">Loading the Rhino playground (a Java application running in your browser)...</div>
     <div id="cheerpj"></div>
     <script>
@@ -93,6 +76,16 @@
                 const query = params.toString().replace(/%2F/g, "/");
                 history.replaceState(null, "", location.pathname + "?" + query + location.hash);
                 document.title = "Rhino Playground - " + title.replace(/`/g, "");
+              },
+              // PlaygroundCheerpJ.openDocumentation: the Documentation button of the toolbar, which
+              // replaced a link over the page that hid the title bar of the playground's windows
+              async Java_org_monflabs_mozilla_playground_cheerpj_PlaygroundCheerpJ_openDocumentation(lib) {
+                const tab = window.open(new URL("../", location.href).href, "_blank");
+                if (!tab) {
+                  return 0;
+                }
+                tab.opener = null;
+                return 1;
               },
             },
           });

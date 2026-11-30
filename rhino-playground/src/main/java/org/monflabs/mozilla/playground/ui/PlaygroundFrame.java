@@ -5,6 +5,7 @@
 package org.monflabs.mozilla.playground.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Toolkit;
@@ -14,6 +15,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.io.Serial;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -74,6 +76,8 @@ public final class PlaygroundFrame extends JFrame {
     private final JButton stopButton = new JButton("Stop");
     private final JButton debugButton = new JButton("Debug");
     private final JButton externalButton = new JButton("External debugger");
+    private final JButton docsButton = new JButton("Documentation");
+    private transient Runnable openDocumentation = PlaygroundFrame::browseDocumentation;
     private boolean externalAvailable = true;
     private final JComboBox<ScriptRunner.Version> version =
             new JComboBox<>(ScriptRunner.Version.values());
@@ -221,6 +225,10 @@ public final class PlaygroundFrame extends JFrame {
         bar.add(clear);
         bar.add(preserve);
         bar.add(wordWrap);
+        bar.add(Box.createHorizontalGlue());
+        docsButton.setToolTipText("Opens the documentation of Monflabs Rhino in a browser");
+        docsButton.addActionListener(e -> openDocumentation.run());
+        bar.add(docsButton);
         return bar;
     }
 
@@ -356,6 +364,36 @@ public final class PlaygroundFrame extends JFrame {
         mode.setSelectedItem(INTERPRETED);
         mode.setEnabled(false);
         mode.setToolTipText(why);
+    }
+
+    /** The documentation site, which the Documentation button opens. */
+    public static final String DOCUMENTATION = "https://monflabs.github.io/rhino/";
+
+    /**
+     * Sets how the Documentation button opens the documentation, for a host where the system
+     * browser is not reachable from Java: by default, {@link #DOCUMENTATION} in the system browser.
+     *
+     * @param open what opens it
+     */
+    public void onDocumentation(Runnable open) {
+        openDocumentation = open;
+    }
+
+    private static void browseDocumentation() {
+        try {
+            if (Desktop.isDesktopSupported()
+                    && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(URI.create(DOCUMENTATION));
+                return;
+            }
+        } catch (IOException | RuntimeException e) {
+            // said below
+        }
+        JOptionPane.showMessageDialog(
+                null,
+                "The documentation is at " + DOCUMENTATION,
+                "Documentation",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     /**
