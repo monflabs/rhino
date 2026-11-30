@@ -40,6 +40,19 @@ future work.
 
 The Maven version is `2026.0` (it was `2.0.0-SNAPSHOT`).
 
+### Debugger: the Scope and Watch panes keep what is open (2026-11-30)
+
+Not gated, no engine change. Tests: `PropertyTreeTest`, `ScopesPanelTest`, `WatchPanelTest`.
+
+- Each refresh of the Scope and Watch panes, a pause, a step or another frame selected, emptied and rebuilt their
+  tree: it flashed, and everything opened was closed again. A refresh is now merged into the tree (`PropertyTree`):
+  a row is known by its key (a scope's label, a watch's expression, a property's name), the rows that remain keep
+  their node and only those whose value changed are repainted, and an opened object fetches its properties again and
+  merges them the same way. What is open is remembered by its path of keys, so a scope or a property that goes away,
+  with another frame, and comes back opens as it was.
+- On resume the panes were emptied: they keep their rows, greyed, until the next pause merges its own, so a step
+  updates them in place. The innermost scope still opens the first time it is shown; closed, it stays closed.
+
 ### Playground: the Documentation button (2026-11-30)
 
 Not gated, no engine change.
