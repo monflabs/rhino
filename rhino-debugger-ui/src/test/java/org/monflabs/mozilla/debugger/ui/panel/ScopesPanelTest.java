@@ -90,4 +90,13 @@ public class ScopesPanelTest {
         assertEquals(panel.isCurrent(), true);
         assertEquals(panel.rows(), List.of("Local: f", "o: Object", "v: 2"));
     }
+
+    @Test
+    public void detachingEmptiesThePane() {
+        panel.setFrame(frame(new Scope("local", "f", object("local-1"))));
+        panel.clear();
+        panel.reset();
+        assertEquals(panel.rows(), List.of());
+        assertEquals(panel.isCurrent(), true);
+    }
 }

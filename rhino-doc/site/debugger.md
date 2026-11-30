@@ -66,7 +66,7 @@ Ask for `debugger.pauseOnStart()` and start the script once the panel is connect
 - **Watches** are evaluated in the selected frame at each pause, when another frame is selected, and when one is added
   while paused (since 2026-11-30). A value that is an object opens to its properties, as in the Scope pane (since
   2026-11-30). A step keeps the Watch and Scope panes as they were, with what is open still open, and updates their
-  values in place. A right-click opens a menu to edit or remove a watch, add one, or remove them all;
+  values in place; when the debugger detaches, they are emptied, the watches keeping their expressions. A right-click opens a menu to edit or remove a watch, add one, or remove them all;
   `DebugSession.SessionListener.watchesChanged` reports the expressions added and removed.
 
 ## In the playground

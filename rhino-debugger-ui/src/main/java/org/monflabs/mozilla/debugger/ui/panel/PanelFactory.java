@@ -162,6 +162,11 @@ public final class PanelFactory {
         sidebar.clearPaused();
     }
 
+    /** Empties the call stack, the scopes and the watches' values: the debugger detached. */
+    public void clearDetached() {
+        sidebar.clearDetached();
+    }
+
     /**
      * Sets the breakpoint list and reconciles the source dots. @param breakpoints the breakpoints
      */

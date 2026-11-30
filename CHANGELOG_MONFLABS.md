@@ -52,6 +52,9 @@ Not gated, no engine change. Tests: `PropertyTreeTest`, `ScopesPanelTest`, `Watc
   with another frame, and comes back opens as it was.
 - On resume the panes were emptied: they keep their rows, greyed, until the next pause merges its own, so a step
   updates them in place. The innermost scope still opens the first time it is shown; closed, it stays closed.
+- When the debugger detaches, by `detach()` or because the connection closed (a script that ran to its end), the
+  call stack and the Scope pane are emptied and the watches drop their values, keeping their expressions; they were
+  left showing the last pause, greyed.
 
 ### Playground: the Documentation button (2026-11-30)
 
