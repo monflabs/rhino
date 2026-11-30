@@ -40,6 +40,18 @@ future work.
 
 The Maven version is `2026.0` (it was `2.0.0-SNAPSHOT`).
 
+### Debugger: values under the mouse, watches from the source, and the columns (2026-11-30)
+
+Not gated, no engine change. Tests: `SourceViewTest`, `DebuggerPanelTest`.
+
+- While paused, the mouse over a variable of the source shows its value in a tooltip, as in Chrome: the identifier
+  with the member accesses before it (`obj.prop` over `prop` of `obj.prop.leaf`), evaluated in the selected frame;
+  not an optional chain or a computed member, which could mean another thing, nor a keyword other than `this`.
+- The context menu of the source has **Add to Watches**, for the selected text.
+- The debugger's columns start at shares of its width: the scripts at 15% (at least 120 pixels), the sidebar at 25%
+  (at least 220), the source the rest. The source had 560 pixels and the sidebar all the rest, which in a wide
+  window was most of it.
+
 ### Debugger: the Scope and Watch panes keep what is open (2026-11-30)
 
 Not gated, no engine change. Tests: `PropertyTreeTest`, `ScopesPanelTest`, `WatchPanelTest`.

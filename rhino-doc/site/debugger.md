@@ -63,6 +63,8 @@ Ask for `debugger.pauseOnStart()` and start the script once the panel is connect
 - **Closures** show all the variables of their function: code compiled for a debugger keeps them in the activation
   object, where the interpreter otherwise keeps those that no nested function refers to in registers (since
   2026-11-30).
+- **The source**: while paused, the mouse over a variable shows its value in a tooltip, and the context menu adds the
+  selected text to the watches (since 2026-11-30).
 - **Watches** are evaluated in the selected frame at each pause, when another frame is selected, and when one is added
   while paused (since 2026-11-30). A value that is an object opens to its properties, as in the Scope pane (since
   2026-11-30). A step keeps the Watch and Scope panes as they were, with what is open still open, and updates their
