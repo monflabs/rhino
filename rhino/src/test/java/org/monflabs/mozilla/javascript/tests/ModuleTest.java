@@ -140,6 +140,34 @@ class ModuleTest {
     }
 
     @Test
+    void anErrorReadingAnImportPointsAtTheRead() {
+        Map<String, String> files =
+                Map.of(
+                        "a", "import 'b';\n\nexport let x = 1;\n",
+                        "b", "import { x } from 'a';\n\nvar y = 0;\ny = x;\n");
+        inAllModes(
+                (specifier, referrer) -> Module.source(specifier, files.get(specifier)),
+                (cx, scope) -> {
+                    EcmaError e =
+                            assertThrows(
+                                    EcmaError.class,
+                                    () ->
+                                            cx.evaluateModule(
+                                                    scope, Module.source("a", files.get("a"))));
+                    assertEquals("ReferenceError", e.getName());
+                    // not line 1 of a, where the getter of x was generated
+                    assertEquals("b", e.sourceName());
+                    assertEquals(4, e.lineNumber());
+                    assertEquals(
+                            "b:4",
+                            e.getScriptStack()[0].fileName
+                                    + ":"
+                                    + e.getScriptStack()[0].lineNumber);
+                    assertEquals(1, e.getScriptStack().length);
+                });
+    }
+
+    @Test
     void linkErrorsAndImmutableImports() {
         ModuleLoader loader =
                 (specifier, referrer) ->

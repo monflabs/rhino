@@ -55,6 +55,11 @@ Ask for `debugger.pauseOnStart()` and start the script once the panel is connect
 - **Breakpoints are set asynchronously.** `DebugSession.toggleBreakpoint` returns before the server has the breakpoint:
   a program that starts a script right after waits until `Breakpoint.serverId()` is set. Breakpoints are kept across a
   detach, and the session is `RUNNING` again only once the server has them back.
+- **The end of a run** is when the thread leaves the outermost `Context` the script paused in: `executionFinished` is
+  reported then, and the CDP server closes its connection, as a Node inspector does when its process exits. Every module
+  of a module graph, and the jobs of an event loop run in that Context, are part of the run (since 2026-11-30).
+- **Modules** are stepped through in evaluation order, a dependency before the module that imports it. Imports and
+  export lists run nothing: the debugger does not stop there, and a breakpoint on one moves to the next statement.
 - **Watches** are evaluated in the selected frame at each pause, when another frame is selected, and when one is added
   while paused (since 2026-11-30). A right-click opens a menu to edit or remove a watch, add one, or remove them all;
   `DebugSession.SessionListener.watchesChanged` reports the expressions added and removed.

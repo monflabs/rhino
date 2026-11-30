@@ -117,7 +117,18 @@ public final class DebuggerImpl
     }
 
     @Override
-    public void contextReleased(Context cx) {}
+    public void contextReleased(Context cx) {
+        // the end of the run: a module graph or the jobs after a script empty the stack before
+        ThreadState ts = threadState.get();
+        ts.step = Step.NONE;
+        boolean paused = ts.paused;
+        ts.paused = false;
+        if (paused) {
+            for (DebugListener l : listeners) {
+                l.executionFinished();
+            }
+        }
+    }
 
     @Override
     public void handleCompilationDone(Context cx, DebuggableScript fnOrScript, String source) {
@@ -250,20 +261,15 @@ public final class DebuggerImpl
             }
             ts.reportedException = null;
             ts.terminating = false;
-            boolean paused = ts.paused;
-            ts.paused = false;
-            if (paused) {
-                for (DebugListener l : listeners) {
-                    l.executionFinished();
-                }
-            }
         }
     }
 
     void lineReached(ThreadState ts, FrameState frame, int line) {
         if (!frame.entered) {
             frame.entered = true;
-            if (frame.function.isFunction() && line == frame.firstLine()) {
+            if (frame.function.isFunction()
+                    && line == frame.firstLine()
+                    && !isModuleBody(frame.function)) {
                 int[] lines = frame.function.getLineNumbers();
                 if (lines != null && lines.length > 1) {
                     return;
@@ -315,6 +321,19 @@ public final class DebuggerImpl
         if (reason != null) {
             pause(ts, reason, hits, null);
         }
+    }
+
+    /**
+     * The generator function a module runs as ({@code Parser.moduleFunction}): the one function of
+     * a script with no line of its own. It has no header line, so its first line is a statement.
+     */
+    private static boolean isModuleBody(DebuggableScript function) {
+        DebuggableScript parent = function.getParent();
+        if (parent == null || !parent.isTopLevel() || parent.getFunctionCount() != 1) {
+            return false;
+        }
+        int[] lines = parent.getLineNumbers();
+        return lines == null || lines.length == 0;
     }
 
     void debuggerStatement(ThreadState ts) {

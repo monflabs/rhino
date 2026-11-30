@@ -397,7 +397,10 @@ public abstract class AInterpreter<T extends ACallFrame<T, U>, U extends ACompil
                 }
                 calleeFrame = callerFrame;
                 callerFrame = callerFrame.parentFrame;
-                group.add(new ScriptStackElement(fileName, functionName, lineNumber));
+                // as for a compiled frame, one with no line (a module's getter) is not shown
+                if (lineNumber >= 0) {
+                    group.add(new ScriptStackElement(fileName, functionName, lineNumber));
+                }
             }
             list.add(group.toArray(new ScriptStackElement[0]));
             frame = calleeFrame.previousInterpreterFrame;
@@ -408,6 +411,15 @@ public abstract class AInterpreter<T extends ACallFrame<T, U>, U extends ACompil
     @Override
     public final String getSourcePositionFromStack(Context cx, int[] linep) {
         ACallFrame<?, ?> frame = cx.lastInterpreterFrame;
+        // a frame of code with no line (the getter of a module's export) is skipped, as compiled
+        while (frame.getPcSourceLineStart() < 0) {
+            ACallFrame<?, ?> caller =
+                    frame.parentFrame != null ? frame.parentFrame : frame.previousInterpreterFrame;
+            if (caller == null) {
+                break;
+            }
+            frame = caller;
+        }
         var data = frame.compilerData;
         JSDescriptor<?> desc = frame.fnOrScript.getDescriptor();
         linep[0] = data.getLineNumberFromPc(frame.pc, frame.getPcSourceLineStart());

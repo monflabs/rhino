@@ -1151,6 +1151,13 @@ public class Parser {
                         .parse(moduleInfo.functionSource(), sourceURI, lineno);
         FunctionNode fn = moduleFunctionNode(wrapper.getFirstChild());
         AstNode body = fn.getBody();
+        // the wrapper, its prologue and its getters are none of the module's lines: no pause or
+        // breakpoint there, and a node of the module without a line inherits none from them
+        wrapper.visit(
+                node -> {
+                    node.setLineColumnNumber(-1, -1);
+                    return true;
+                });
         List<AstNode> statements = new ArrayList<>();
         for (Node n = module.getFirstChild(); n != null; n = n.getNext()) {
             statements.add((AstNode) n);
@@ -1531,7 +1538,10 @@ public class Parser {
         int start = ts.tokenBeg;
         int lineno = lineNumber(), column = columnNumber();
         AstNode n = isImport ? importDeclaration(start) : exportDeclaration(start);
-        n.setLineColumnNumber(lineno, column);
+        if (!(n instanceof EmptyStatement)) {
+            // an import or an export list runs nothing: no line, where the debugger would stop
+            n.setLineColumnNumber(lineno, column);
+        }
         return n;
     }
 

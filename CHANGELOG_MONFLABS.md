@@ -40,6 +40,26 @@ future work.
 
 The Maven version is `2026.0` (it was `2.0.0-SNAPSHOT`).
 
+### Debugger: stepping through modules (2026-11-30)
+
+`executionFinished` and the line-1 frames of modules are fixed in all versions, as is the stack of interpreted frames
+with no line (`BACKWARD_COMPATIBILITY.md` 1.116). Tests: `RhinoDebuggerRunTest`, `ModuleTest`.
+
+- Stepping over the first statement of a module ended the debugging session, in the playground's
+  `ecmascript-support/es2015/modules` sample among others. The debugger reported `executionFinished` each time the stack
+  of frames of a thread emptied after a pause, and a module graph empties it once per module: the CDP server, which
+  closes the connection on `executionFinished` as a Node inspector does when its process exits, closed it after the first
+  module. A run now ends when the thread leaves the outermost `Context` it paused in, so every module of a graph, and the
+  jobs of an event loop run in that Context, are part of it; a step still pending then is dropped.
+- The code that instantiates a module and the getters of its exports were on line 1 of the module: the debugger stopped
+  there before each module ran, and a breakpoint on line 1 hit at instantiation and on every read of an export. They have
+  no line now, and neither have imports and export lists, which run nothing; the debugger stops at the first statement
+  of each module, in evaluation order. The first line of a module's body is a statement, not the header line the
+  debugger skips when it enters a function.
+- An error raised in such a getter, as reading an import of a cycle before its initialization, was placed at line 1 of
+  the exporting module. Like compiled mode, interpreted mode now places an error at the nearest frame that has a line,
+  the read, and leaves frames with no line out of the stack.
+
 ### Debugger: the Watch pane (2026-11-30)
 
 Not gated, no engine change. Tests: `DebugSessionTest`, `WatchPanelTest`.

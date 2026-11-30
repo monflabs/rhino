@@ -71,10 +71,12 @@ public interface DebugListener {
     default void consoleCalled(final ConsoleEvent event) {}
 
     /**
-     * The outermost script execution on a thread finished - it ran to completion, an exception
-     * escaped it, or it was stopped - and the event loop it drove is idle. Called on that thread,
-     * from its own {@code finally}, once per top-level evaluation. A frontend can use it to end the
-     * session the way a real inspector closes its connection when the process exits.
+     * A run that paused finished: the thread left the outermost {@link
+     * org.monflabs.mozilla.javascript.Context} it paused in, after the script ran to completion, an
+     * exception escaped it, or it was stopped. Everything done in that Context is part of the run:
+     * every module of a module graph, and the jobs of an event loop run before the Context is
+     * exited. Called on that thread. A frontend can use it to end the session the way a real
+     * inspector closes its connection when the process exits.
      */
     default void executionFinished() {}
 }

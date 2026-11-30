@@ -130,6 +130,7 @@ Section 2 lists platform and API changes.
 | 1.113 | A hole of a JavaScript array converted to a Java array | all versions |
 | 1.114 | `Symbol.prototype` and `%TypedArray%` sealed in a sealed scope | all versions |
 | 1.115 | Parameters with both default values and patterns are initialized in order | `VERSION_ECMASCRIPT` |
+| 1.116 | Interpreted frames with no line are left out of an error's position and stack | all versions |
 | 2.1 | Packages and Maven coordinates renamed | all |
 | 2.2 | Java 21 minimum; Android not supported | all |
 | 2.3 | `VERSION_ECMASCRIPT` is the default language version | embeddings that do not set a version |
@@ -1990,6 +1991,25 @@ g();                                       // VERSION_ES6: logs b, a   VERSION_E
   formals, in order).
 
 ---
+### 1.116 Interpreted frames with no line are left out of an error's position and stack
+
+*Fixed in all language versions since 2026-11-30: interpreted mode now does what compiled mode did.*
+
+```js
+// a.js: import './b.js'; export let x = 1;
+// b.js: import { x } from './a.js'; var y = x;   (line 4 of b.js)
+// the ReferenceError of reading x before its initialization:
+// interpreted, before: at a.js:1, stack "at a.js:1 / at b.js:4"
+// now, both modes:     at b.js:4, stack "at b.js:4"
+```
+
+- An interpreted frame that ran no line of the source is not shown in `getScriptStackTrace()`, `e.stack` or the error's
+  `lineNumber()`, and the error is placed at the line of its caller, as a compiled frame with no line number already
+  was. Such frames were shown without a line ("at a.js"), or at line 0.
+- The code a module is instantiated with, and the getters of its exports, no longer have line 1 of the module: they
+  were the frames placed there. Modules are a feature of `VERSION_ECMASCRIPT`, so only the first point concerns the
+  older versions.
+
 
 ## 2. Platform and embedding
 
