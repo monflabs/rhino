@@ -33,6 +33,10 @@ public final class PlaygroundCheerpJ {
                     frame.interpretedOnly(
                             "Interpreted only in the browser: CheerpJ cannot link the call sites"
                                     + " (invokedynamic) of the compiled classes");
+                    frame.noExternalDebugger(
+                            "Not in the browser: a web page cannot accept the connection of"
+                                    + " Chrome DevTools or an IDE. Run the desktop playground to"
+                                    + " debug from them");
                     frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
                 });
     }

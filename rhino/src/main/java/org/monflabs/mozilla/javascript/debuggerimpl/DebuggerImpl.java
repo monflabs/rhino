@@ -41,9 +41,13 @@ import org.monflabs.mozilla.api.debugger.TraceListener;
 import org.monflabs.mozilla.javascript.Context;
 import org.monflabs.mozilla.javascript.ContextFactory;
 import org.monflabs.mozilla.javascript.JavaScriptException;
+import org.monflabs.mozilla.javascript.NativeObject;
 import org.monflabs.mozilla.javascript.RhinoException;
 import org.monflabs.mozilla.javascript.Scriptable;
 import org.monflabs.mozilla.javascript.ScriptableObject;
+import org.monflabs.mozilla.javascript.TopLevel;
+import org.monflabs.mozilla.javascript.Undefined;
+import org.monflabs.mozilla.javascript.UniqueTag;
 import org.monflabs.mozilla.javascript.VarScope;
 import org.monflabs.mozilla.javascript.debug.DebuggableScript;
 
@@ -707,22 +711,77 @@ public final class DebuggerImpl
         return o instanceof Scriptable s ? s : null;
     }
 
+    /** The parameter a module's function receives (ModuleInfo.RECORD_PARAM): not a variable. */
+    static final String MODULE_RECORD = "$$module$record$$";
+
     static List<DebugScope> scopesOf(FrameState frame) {
         List<DebugScope> scopes = new ArrayList<>();
         VarScope scope = frame.evalScope();
         boolean first = true;
         while (scope != null) {
-            boolean top = scope.getParentScope() == null;
+            if (scope.getParentScope() == null) {
+                if (scope instanceof TopLevel tl) {
+                    // the top-level let/const of the scripts: in the scope, not on the global
+                    // object
+                    Scriptable lexicals = scriptLexicals(tl);
+                    if (lexicals != null) {
+                        scopes.add(new DebugScope(DebugScope.ScopeType.SCRIPT, lexicals, null));
+                    }
+                }
+                scopes.add(new DebugScope(DebugScope.ScopeType.GLOBAL, scope, "global"));
+                break;
+            }
             DebugScope.ScopeType type =
-                    top
-                            ? DebugScope.ScopeType.GLOBAL
-                            : first ? DebugScope.ScopeType.LOCAL : DebugScope.ScopeType.CLOSURE;
-            scopes.add(
-                    new DebugScope(type, scope, top ? "global" : frame.function.getFunctionName()));
+                    first ? DebugScope.ScopeType.LOCAL : DebugScope.ScopeType.CLOSURE;
+            String name;
+            if (isModuleFunctionScope(scope)) {
+                name = "module";
+            } else if (scope.getClass().getSimpleName().equals("ModuleScope")) {
+                // the scope of a module's imports (package-private in the engine)
+                name = "imports";
+                if (scope.getIds().length == 0) {
+                    scope = scope.getParentScope();
+                    continue;
+                }
+            } else {
+                // the name of the function of a closure's scope is not known here
+                name = first ? frame.function.getFunctionName() : null;
+            }
+            scopes.add(new DebugScope(type, scope, name));
             first = false;
             scope = scope.getParentScope();
         }
         return scopes;
+    }
+
+    private static boolean isModuleFunctionScope(VarScope scope) {
+        for (Object id : scope.getIds()) {
+            if (MODULE_RECORD.equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A snapshot of the global let/const of a top-level scope, or null when there is none. */
+    private static Scriptable scriptLexicals(TopLevel tl) {
+        Object[] ids = tl.getIds();
+        if (ids.length == 0) {
+            return null;
+        }
+        NativeObject lexicals = new NativeObject();
+        lexicals.setPrototype(null);
+        for (Object id : ids) {
+            if (id instanceof String name && tl.hasLexicalDeclaration(name)) {
+                Object value = tl.get(name, tl);
+                // in its temporal dead zone: not yet declared by its statement
+                lexicals.put(
+                        name,
+                        lexicals,
+                        value == UniqueTag.UNINITIALIZED ? Undefined.instance : value);
+            }
+        }
+        return lexicals.getIds().length == 0 ? null : lexicals;
     }
 
     static NavigableSet<Integer> allLines(DebuggableScript script) {

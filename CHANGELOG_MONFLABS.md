@@ -40,6 +40,22 @@ future work.
 
 The Maven version is `2026.0` (it was `2.0.0-SNAPSHOT`).
 
+### Debugger: the variables of a paused frame (2026-11-30)
+
+Not gated, no change of language behavior. Tests: `RhinoDebuggerScopesTest`, `ScopesPanelTest`.
+
+- The top-level `let`/`const` of a script were in no scope: they live in the `TopLevel` scope, not on the global
+  object, which is what the global scope lists. A frame now has a **Script** scope with them (CDP `script`), before
+  the global one; a binding in its temporal dead zone shows as `undefined`.
+- In a module, the scope of the module listed the internal `$$module$record$$`, its default export was
+  `$$module$default$$`, and its imports were an empty closure scope. The scope is named `module` and shows `default`,
+  the imports are a closure scope named `imports` (`ModuleScope.getIds()` returns them), and an import read in its
+  temporal dead zone is shown as throwing instead of failing the listing.
+- Every closure scope had the name of the paused function; a closure has no name now.
+- The Scope pane of the debugger window showed every scope closed: it opens the innermost one, as Chrome does.
+- The browser playground offered **External debugger**, which cannot work there: a web page cannot accept the
+  connection of Chrome DevTools or an IDE. The button is disabled, with a tooltip that says why.
+
 ### Debugger: stepping through modules (2026-11-30)
 
 `executionFinished` and the line-1 frames of modules are fixed in all versions, as is the stack of interpreted frames

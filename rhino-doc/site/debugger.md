@@ -68,7 +68,12 @@ Ask for `debugger.pauseOnStart()` and start the script once the panel is connect
 
 `./gradlew :rhino-playground:run`. **Debug** runs the script in the interpreter under the debugger, paused at its
 first statement, in a window attached in memory. **External debugger** does the same and serves CDP on a port (9229 by
-default) for Chrome DevTools or an IDE. **Stop** also ends a script paused in the debugger.
+default) for Chrome DevTools or an IDE; it is off in the browser playground, since a web page cannot accept a connection.
+**Stop** also ends a script paused in the debugger.
+
+The **Scope** pane opens the innermost scope of the selected frame. Besides the local and closure scopes, a frame
+shows the **Script** scope, the top-level `let`/`const` of the scripts, which are not properties of the global object;
+in a module, the **module** scope (its variables) and its **imports** (since 2026-11-30).
 
 ## Implementing the API for another runtime
 

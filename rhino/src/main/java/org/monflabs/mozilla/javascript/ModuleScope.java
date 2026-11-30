@@ -34,6 +34,19 @@ final class ModuleScope extends ScopeObject {
         return super.get(name, start);
     }
 
+    /** The imported names, then the scope's own: what a debugger lists. */
+    @Override
+    public Object[] getIds() {
+        Object[] own = super.getIds();
+        Object[] ids = new Object[imports.size() + own.length];
+        int i = 0;
+        for (String name : new java.util.TreeSet<>(imports.keySet())) {
+            ids[i++] = name;
+        }
+        System.arraycopy(own, 0, ids, i, own.length);
+        return ids;
+    }
+
     @Override
     public boolean has(String name, VarScope start) {
         return imports.containsKey(name) || super.has(name, start);

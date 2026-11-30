@@ -20,6 +20,7 @@ import org.monflabs.mozilla.javascript.Scriptable;
 import org.monflabs.mozilla.javascript.ScriptableObject;
 import org.monflabs.mozilla.javascript.TopLevel;
 import org.monflabs.mozilla.javascript.Undefined;
+import org.monflabs.mozilla.javascript.UniqueTag;
 import org.monflabs.mozilla.javascript.VarScope;
 
 final class ValuesImpl implements DebugValues {
@@ -130,6 +131,9 @@ final class ValuesImpl implements DebugValues {
         return v instanceof java.math.BigInteger b ? b + "n" : null;
     }
 
+    /** The local name of a module's default export (ModuleInfo.DEFAULT_BINDING). */
+    private static final String MODULE_DEFAULT = "$$module$default$$";
+
     @Override
     public List<DebugProperty> ownProperties(
             Object object, boolean includeNonEnumerable, boolean includeIndexed) {
@@ -141,18 +145,33 @@ final class ValuesImpl implements DebugValues {
             if (object instanceof VarScope vs) {
                 for (Object id : vs.getIds()) {
                     String name = String.valueOf(id);
+                    if (DebuggerImpl.MODULE_RECORD.equals(name)) {
+                        continue;
+                    }
+                    Object value;
+                    boolean thrown = false;
+                    try {
+                        value = vs.get(name, vs);
+                    } catch (RuntimeException e) {
+                        // an import read in its temporal dead zone
+                        value = e.getMessage();
+                        thrown = true;
+                    }
+                    if (value == UniqueTag.UNINITIALIZED) {
+                        value = Undefined.instance;
+                    }
                     result.add(
                             new DebugProperty(
-                                    name,
+                                    MODULE_DEFAULT.equals(name) ? "default" : name,
                                     id,
-                                    vs.get(name, vs),
+                                    value,
                                     null,
                                     null,
                                     true,
                                     true,
                                     false,
                                     true,
-                                    false));
+                                    thrown));
                 }
             }
             return result;

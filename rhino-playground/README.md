@@ -14,7 +14,8 @@ The same jar runs in the browser, on the Java 21 runtime of [CheerpJ](https://ch
 `cheerpj.PlaygroundCheerpJ` entry point, the playground undecorated and maximized to fill the
 page, in the dark or light mode of the site, and interpreted: the call sites of the compiled
 classes (`invokedynamic`, linked by Dynalink) fail in CheerpJ with "uninitialized call site", so the
-mode choice is disabled there.
+mode choice is disabled there. So is **External debugger**: a web page cannot accept the connection
+of Chrome DevTools or an IDE. **Debug**, whose window runs in the page, works there.
 
 ## The window
 

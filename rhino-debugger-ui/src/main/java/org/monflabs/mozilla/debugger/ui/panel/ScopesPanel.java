@@ -7,6 +7,7 @@
 package org.monflabs.mozilla.debugger.ui.panel;
 
 import java.awt.BorderLayout;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.JPanel;
@@ -68,17 +69,34 @@ final class ScopesPanel extends JPanel {
     /** Shows a frame's scope chain. */
     void setFrame(final CallFrame frame) {
         root.removeAllChildren();
+        DefaultMutableTreeNode open = null;
         if (frame != null) {
             for (final Scope scope : frame.scopeChain()) {
                 final DefaultMutableTreeNode node =
                         new DefaultMutableTreeNode(new Node(scope.label(), scope.object()));
                 if (scope.object() != null && scope.object().objectId() != null) {
                     node.add(new DefaultMutableTreeNode(Node.LOADING));
+                    if (open == null && !"global".equals(scope.type())) {
+                        open = node;
+                    }
                 }
                 root.add(node);
             }
         }
         model.reload();
+        if (open != null) {
+            // the innermost scope opened, as in Chrome: its variables are what one looks for
+            tree.expandPath(new TreePath(open.getPath()));
+        }
+    }
+
+    /** The labels of the shown rows, scopes and their opened properties, for the tests. */
+    List<String> rows() {
+        final List<String> rows = new ArrayList<>();
+        for (int i = 0; i < tree.getRowCount(); i++) {
+            rows.add(String.valueOf(tree.getPathForRow(i).getLastPathComponent()));
+        }
+        return rows;
     }
 
     /** Empties the tree (resume: the ids are stale). */

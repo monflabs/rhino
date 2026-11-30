@@ -74,6 +74,7 @@ public final class PlaygroundFrame extends JFrame {
     private final JButton stopButton = new JButton("Stop");
     private final JButton debugButton = new JButton("Debug");
     private final JButton externalButton = new JButton("External debugger");
+    private boolean externalAvailable = true;
     private final JComboBox<ScriptRunner.Version> version =
             new JComboBox<>(ScriptRunner.Version.values());
     private final JComboBox<String> mode = new JComboBox<>(new String[] {COMPILED, INTERPRETED});
@@ -357,6 +358,17 @@ public final class PlaygroundFrame extends JFrame {
         mode.setToolTipText(why);
     }
 
+    /**
+     * Turns the external debugger off, for a host where it cannot work.
+     *
+     * @param why the tooltip that says why
+     */
+    public void noExternalDebugger(String why) {
+        externalAvailable = false;
+        externalButton.setEnabled(false);
+        externalButton.setToolTipText(why);
+    }
+
     private ScriptRunner.Settings settings() {
         return new ScriptRunner.Settings(
                 (ScriptRunner.Version) version.getSelectedItem(),
@@ -406,7 +418,7 @@ public final class PlaygroundFrame extends JFrame {
                         SwingUtilities.invokeLater(
                                 () -> {
                                     runButton.setEnabled(true);
-                                    externalButton.setEnabled(true);
+                                    externalButton.setEnabled(externalAvailable);
                                     stopButton.setEnabled(false);
                                     console.status(
                                             (result.terminated()
