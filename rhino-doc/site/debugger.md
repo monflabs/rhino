@@ -6,7 +6,7 @@ Monflabs Rhino has a debugger with four parts. Each one builds on the one before
 |---|---|---|
 | **Neutral API** | `rhino` (`org.monflabs.mozilla.api.debugger`) | `Debugger`, `PausedEvent`, `Breakpoint`, `DebugFrame`... The same API as Nashorn's, so a front end works with either engine. Lines are zero-based. |
 | **CDP server** | `rhino-debugger` | The Chrome DevTools Protocol over a WebSocket or in memory (`Debugger` and `Runtime` domains). |
-| **Swing debugger** | `rhino-debugger-ui` | A `DebuggerPanel` for your own application: source, breakpoints, call stack, scopes, console. |
+| **Swing debugger** | `rhino-debugger-ui` | A `DebuggerPanel` for your own application: source, breakpoints, call stack, watches, scopes, console. |
 | **Contract tests** | `rhino-debugger-testkit` | `DebuggerContractTest`: the tests any implementation of the API has to pass. |
 
 The debugger works on **interpreted code only**: `Debugger.of(factory)` makes the contexts of that factory interpreted.
@@ -55,6 +55,9 @@ Ask for `debugger.pauseOnStart()` and start the script once the panel is connect
 - **Breakpoints are set asynchronously.** `DebugSession.toggleBreakpoint` returns before the server has the breakpoint:
   a program that starts a script right after waits until `Breakpoint.serverId()` is set. Breakpoints are kept across a
   detach, and the session is `RUNNING` again only once the server has them back.
+- **Watches** are evaluated in the selected frame at each pause, when another frame is selected, and when one is added
+  while paused (since 2026-11-30). A right-click opens a menu to edit or remove a watch, add one, or remove them all;
+  `DebugSession.SessionListener.watchesChanged` reports the expressions added and removed.
 
 ## In the playground
 

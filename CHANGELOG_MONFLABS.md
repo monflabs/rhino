@@ -40,6 +40,16 @@ future work.
 
 The Maven version is `2026.0` (it was `2.0.0-SNAPSHOT`).
 
+### Debugger: the Watch pane (2026-11-30)
+
+Not gated, no engine change. Tests: `DebugSessionTest`, `WatchPanelTest`.
+
+- In the Swing debugger, a watch added while paused showed only its expression: watches were evaluated at each
+  pause and on a frame change, never when one was added. The session now reports added and removed watches, and the
+  debugger evaluates them at once when paused.
+- A right-click removed a watch at once, and a right-click below the last row removed the last watch. It now opens a
+  menu, as in the breakpoint list: Edit and Remove on a row, Add and Remove all anywhere.
+
 ### Typed array element writes check the bounds once (2026-11-28)
 
 No behavior change, nothing gated. Tests: `TypedArrayElementWriteTest`.

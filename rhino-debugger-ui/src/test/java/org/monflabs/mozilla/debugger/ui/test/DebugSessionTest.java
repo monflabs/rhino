@@ -76,6 +76,12 @@ public class DebugSessionTest {
         volatile DebugSession.State state = DebugSession.State.DETACHED;
 
         volatile int cleared;
+        volatile List<String> watches = List.of();
+
+        @Override
+        public void watchesChanged(final List<String> w) {
+            watches = w;
+        }
 
         @Override
         public void stateChanged(final DebugSession.State s) {
@@ -494,7 +500,9 @@ public class DebugSessionTest {
         session.addWatch("c");
         session.addWatch("a + b"); // duplicate ignored
         assertEquals(session.watches(), List.of("a + b", "c"));
+        assertEquals(recorder.watches, List.of("a + b", "c"));
         session.removeWatch("c");
         assertEquals(session.watches(), List.of("a + b"));
+        assertEquals(recorder.watches, List.of("a + b"));
     }
 }
