@@ -121,6 +121,18 @@ public class DebuggerPanelTest {
     }
 
     @Test
+    public void theConsoleStartsAtASeventhOfTheHeight() throws Exception {
+        // a 700 pixels high debugger: a 100 pixels console under a split 680 pixels high
+        final int divider =
+                onEdtGet(
+                        () -> {
+                            panel.setSize(1000, 700);
+                            return panel.consoleDivider(680);
+                        });
+        assertEquals(divider, 580);
+    }
+
+    @Test
     public void attachRunAndPauseReflectsInTheStack() throws Exception {
         final AtomicReference<DebuggerPanel.ConnectionState> connState = new AtomicReference<>();
         onEdt(() -> panel.onConnectionChange((state, detail) -> connState.set(state)));

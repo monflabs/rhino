@@ -36,6 +36,7 @@ public class CompilerEnvirons {
         setErrorReporter(cx.getErrorReporter());
         languageVersion = cx.getLanguageVersion();
         generateDebugInfo = (!cx.isGeneratingDebugChanged() || cx.isGeneratingDebug());
+        debuggerAttached = cx.getDebugger() != null;
         reservedKeywordAsIdentifier = cx.hasFeature(Context.FEATURE_RESERVED_KEYWORD_AS_IDENTIFIER);
         allowMemberExprAsFunctionName = cx.hasFeature(Context.FEATURE_MEMBER_EXPR_AS_FUNCTION_NAME);
         strictMode = cx.hasFeature(Context.FEATURE_STRICT_MODE);
@@ -94,6 +95,23 @@ public class CompilerEnvirons {
     public void setLanguageVersion(int languageVersion) {
         Context.checkLanguageVersion(languageVersion);
         this.languageVersion = languageVersion;
+    }
+
+    /**
+     * Whether the code is compiled for a debugger: its variables then stay in the activation, where
+     * a debugger lists them, even those that no nested function refers to.
+     *
+     * @return true when the context had a debugger
+     */
+    public final boolean isDebuggerAttached() {
+        return debuggerAttached;
+    }
+
+    /**
+     * @param attached whether the code is compiled for a debugger
+     */
+    public void setDebuggerAttached(boolean attached) {
+        debuggerAttached = attached;
     }
 
     public final boolean isGenerateDebugInfo() {
@@ -511,6 +529,7 @@ public class CompilerEnvirons {
 
     private int languageVersion;
     private boolean generateDebugInfo;
+    private boolean debuggerAttached;
     private boolean reservedKeywordAsIdentifier;
     private boolean allowMemberExprAsFunctionName;
     private boolean xmlAvailable;

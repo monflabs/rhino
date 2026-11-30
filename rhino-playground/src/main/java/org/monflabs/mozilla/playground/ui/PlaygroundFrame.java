@@ -457,7 +457,8 @@ public final class PlaygroundFrame extends JFrame {
         JFrame window = new JFrame("Rhino Debugger - " + sample.title());
         window.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         window.add(panel);
-        window.setSize(1100, 750);
+        // 90% of this window's width and 7/9 of its height, centered on it
+        window.setSize((int) Math.round(getWidth() * 0.9), (int) Math.round(getHeight() * 7.0 / 9));
         window.setLocationRelativeTo(this);
         debugServer = handle;
         debugWindow = window;

@@ -9,6 +9,8 @@ package org.monflabs.mozilla.debugger.ui;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.List;
 import java.util.function.BiConsumer;
 import javax.swing.BorderFactory;
@@ -91,10 +93,29 @@ public final class DebuggerPanel extends JPanel implements AutoCloseable {
         panels.sidebar().setMinimumSize(new Dimension(220, 0));
 
         final JSplitPane outer = new JSplitPane(JSplitPane.VERTICAL_SPLIT, top, panels.console());
-        outer.setResizeWeight(0.72);
-        outer.setDividerLocation(420);
+        outer.setResizeWeight(1.0 - CONSOLE_SHARE);
         outer.setContinuousLayout(true);
+        // the console starts at a seventh of the debugger's height, once the panel has a size
+        outer.addComponentListener(
+                new ComponentAdapter() {
+                    @Override
+                    public void componentResized(final ComponentEvent e) {
+                        if (outer.getHeight() > 0) {
+                            outer.removeComponentListener(this);
+                            outer.setDividerLocation(consoleDivider(outer.getHeight()));
+                        }
+                    }
+                });
         return outer;
+    }
+
+    /** The share of the debugger's height that the console starts with. */
+    static final double CONSOLE_SHARE = 1.0 / 7;
+
+    /** Where the divider goes for the console to take its share of the debugger's height. */
+    int consoleDivider(final int splitHeight) {
+        final int height = getHeight() > 0 ? getHeight() : splitHeight;
+        return Math.max(0, splitHeight - (int) Math.round(height * CONSOLE_SHARE));
     }
 
     private JComponent statusStrip() {
@@ -285,14 +306,13 @@ public final class DebuggerPanel extends JPanel implements AutoCloseable {
                     .whenComplete(
                             (value, error) ->
                                     SwingUtilities.invokeLater(
-                                            () ->
-                                                    panels.setWatchValue(
-                                                            expr,
-                                                            error != null
-                                                                    ? "(unavailable)"
-                                                                    : (value == null
-                                                                            ? "undefined"
-                                                                            : value.display()))));
+                                            () -> {
+                                                if (error != null) {
+                                                    panels.setWatchUnavailable(expr);
+                                                } else {
+                                                    panels.setWatchValue(expr, value);
+                                                }
+                                            }));
         }
     }
 

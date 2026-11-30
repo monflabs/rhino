@@ -60,8 +60,12 @@ Ask for `debugger.pauseOnStart()` and start the script once the panel is connect
   of a module graph, and the jobs of an event loop run in that Context, are part of the run (since 2026-11-30).
 - **Modules** are stepped through in evaluation order, a dependency before the module that imports it. Imports and
   export lists run nothing: the debugger does not stop there, and a breakpoint on one moves to the next statement.
+- **Closures** show all the variables of their function: code compiled for a debugger keeps them in the activation
+  object, where the interpreter otherwise keeps those that no nested function refers to in registers (since
+  2026-11-30).
 - **Watches** are evaluated in the selected frame at each pause, when another frame is selected, and when one is added
-  while paused (since 2026-11-30). A right-click opens a menu to edit or remove a watch, add one, or remove them all;
+  while paused (since 2026-11-30). A value that is an object opens to its properties, as in the Scope pane (since
+  2026-11-30). A right-click opens a menu to edit or remove a watch, add one, or remove them all;
   `DebugSession.SessionListener.watchesChanged` reports the expressions added and removed.
 
 ## In the playground

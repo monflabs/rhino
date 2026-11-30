@@ -34,6 +34,10 @@ public record RemoteValue(
         String unserializable,
         String objectId) {
 
+    /** {@code undefined}, which a CDP result may leave out. */
+    public static final RemoteValue UNDEFINED =
+            new RemoteValue("undefined", null, null, null, null, null, null);
+
     /**
      * Reads a value from a CDP {@code RemoteObject} map.
      *

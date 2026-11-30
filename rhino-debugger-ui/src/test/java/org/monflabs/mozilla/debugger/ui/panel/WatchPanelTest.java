@@ -12,23 +12,38 @@ import java.awt.Component;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JList;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
+import javax.swing.JTree;
 import org.junit.jupiter.api.Test;
+import org.monflabs.mozilla.debugger.ui.model.PropertyEntry;
+import org.monflabs.mozilla.debugger.ui.model.RemoteValue;
 
 /** A right-click opens a menu; it never removes a watch by itself. */
 public class WatchPanelTest {
 
     private final List<String> removed = new ArrayList<>();
-    private final WatchPanel panel = new WatchPanel(e -> {}, removed::add);
+    private final WatchPanel panel =
+            new WatchPanel(
+                    e -> {},
+                    removed::add,
+                    (objectId, whenReady) ->
+                            whenReady.accept(
+                                    List.of(
+                                            new PropertyEntry(
+                                                    "0",
+                                                    new RemoteValue(
+                                                            "number", null, null, "1", 1, null,
+                                                            null),
+                                                    true,
+                                                    true,
+                                                    false))));
 
-    private JList<?> list() {
-        final JList<?> list =
-                (JList<?>) ((JScrollPane) panel.getComponent(0)).getViewport().getView();
-        list.setSize(200, 400);
-        return list;
+    private Point firstRow() {
+        final JTree tree = (JTree) ((JScrollPane) panel.getComponent(0)).getViewport().getView();
+        tree.setSize(200, 400);
+        return panel.rowBounds(0).getLocation();
     }
 
     private static List<String> labels(final JPopupMenu menu) {
@@ -53,7 +68,7 @@ public class WatchPanelTest {
     public void rightClickingARowOffersToEditOrRemoveIt() {
         panel.add("a");
         panel.add("b");
-        final JPopupMenu menu = panel.menuAt(list().getCellBounds(0, 0).getLocation());
+        final JPopupMenu menu = panel.menuAt(firstRow());
         assertEquals(labels(menu), List.of("Edit…", "Remove", "Add…", "Remove all"));
         assertEquals(removed, List.of());
         click(menu, "Remove");
@@ -76,5 +91,24 @@ public class WatchPanelTest {
         click(panel.menuAt(new Point(10, 300)), "Remove all");
         assertEquals(removed, List.of("a", "b"));
         assertEquals(panel.expressions(), List.of());
+    }
+
+    @Test
+    public void anObjectValueOpensToShowItsProperties() {
+        panel.add("items");
+        panel.setValue(
+                "items",
+                new RemoteValue("object", "array", "Array", "Array(1)", null, null, "obj-1"));
+        assertEquals(panel.rows(), List.of("items: Array(1)"));
+        final JTree tree = (JTree) ((JScrollPane) panel.getComponent(0)).getViewport().getView();
+        tree.expandRow(0);
+        assertEquals(panel.rows(), List.of("items: Array(1)", "0: 1"));
+    }
+
+    @Test
+    public void aValueThatCannotBeEvaluatedIsSaid() {
+        panel.add("nope");
+        panel.setError("nope", "(unavailable)");
+        assertEquals(panel.rows(), List.of("nope: (unavailable)"));
     }
 }

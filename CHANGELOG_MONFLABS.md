@@ -40,6 +40,20 @@ future work.
 
 The Maven version is `2026.0` (it was `2.0.0-SNAPSHOT`).
 
+### Debugger: closures, watched objects and the window's layout (2026-11-30)
+
+Not gated, no change of language behavior. Tests: `RhinoDebuggerScopesTest`, `WatchPanelTest`, `DebuggerPanelTest`.
+
+- A closure scope showed only the variables that a nested function refers to: the others live in registers of the
+  interpreter (an optimization of `VERSION_ECMASCRIPT`), not in the activation object, and are gone once the function
+  returns. Code compiled for a debugger (`CompilerEnvirons.isDebuggerAttached()`, set when the `Context` has one)
+  keeps all its variables in the activation, so a closure shows them all.
+- A watch showed its value on one line (`items: Array(2)`), which could not be opened. The Watch pane is a tree, like
+  the Scope pane, whose object values open to their properties.
+- The Watch and Scope panes share their tree (`PropertyTree`).
+- The debugger's console starts at a seventh of its height, and the playground opens the debugger window at 90% of
+  the width of its window and 7/9 of its height, centered on it.
+
 ### Debugger: the variables of a paused frame (2026-11-30)
 
 Not gated, no change of language behavior. Tests: `RhinoDebuggerScopesTest`, `ScopesPanelTest`.

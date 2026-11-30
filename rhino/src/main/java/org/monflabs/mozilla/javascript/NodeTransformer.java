@@ -56,7 +56,8 @@ public class NodeTransformer {
         inEval = env.isInEval();
         deadZone = new TemporalDeadZone(inEval);
         activationNames = env.getActivationNames();
-        registersWithActivation = env.isLatestEcmaScript();
+        // a debugger lists the variables of the activation: a closure must show them all
+        registersWithActivation = env.isLatestEcmaScript() && !env.isDebuggerAttached();
         returnBeforeUnwind = env.isLatestEcmaScript();
         transformCompilationUnit(tree, useStrictMode);
         for (int i = 0; i != tree.getFunctionCount(); ++i) {

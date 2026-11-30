@@ -80,7 +80,7 @@ class RhinoDebuggerScopesTest {
     }
 
     @Test
-    void aFunctionShowsItsLocalsAndNoNameOnItsClosures() {
+    void aClosureShowsAllTheVariablesOfItsFunction() {
         runScript(
                 "let top = 1;\n"
                         + "function outer(a) {\n"
@@ -91,10 +91,11 @@ class RhinoDebuggerScopesTest {
                         + "  };\n"
                         + "}\n"
                         + "outer(1)(2);\n");
-        // the closure is the scope of outer, not one named after the paused function
+        // the closure is the scope of outer, not one named after the paused function, with the
+        // parameter that inner does not use: a debugger keeps every variable in the activation
         assertEquals(4, scopes.size());
         assertEquals(true, scopes.get(0).startsWith("LOCAL inner [b=2, i=3"));
-        assertEquals("CLOSURE [o=1]", scopes.get(1));
+        assertEquals("CLOSURE [a=1, o=1]", scopes.get(1));
         assertEquals("SCRIPT [top=1]", scopes.get(2));
     }
 
