@@ -138,8 +138,24 @@ final class SourceView extends JPanel {
                 });
         area.addMouseListener(
                 new MouseAdapter() {
+                    // the values show sooner than the other tooltips: half their delay
+                    private int initialDelay = -1;
+
+                    @Override
+                    public void mouseEntered(final MouseEvent e) {
+                        final ToolTipManager tips = ToolTipManager.sharedInstance();
+                        if (initialDelay < 0) {
+                            initialDelay = tips.getInitialDelay();
+                            tips.setInitialDelay(initialDelay / 2);
+                        }
+                    }
+
                     @Override
                     public void mouseExited(final MouseEvent e) {
+                        if (initialDelay >= 0) {
+                            ToolTipManager.sharedInstance().setInitialDelay(initialDelay);
+                            initialDelay = -1;
+                        }
                         if (popupContent != null && !popupHide.isRunning()) {
                             popupHide.restart();
                         }
@@ -245,10 +261,14 @@ final class SourceView extends JPanel {
             return null;
         }
         if (expression.equals(hoverExpression)) {
-            // an object is shown by its popup
-            return hoverValue == null || hoverValue.expandable()
-                    ? null
-                    : expression + ": " + hoverValue.display();
+            if (hoverValue != null && hoverValue.expandable()) {
+                // an object is shown by its popup, again once it went
+                if (popupTree == null) {
+                    showPopup(expression, hoverValue, e.getPoint());
+                }
+                return null;
+            }
+            return hoverValue == null ? null : expression + ": " + hoverValue.display();
         }
         hoverExpression = expression;
         hoverValue = null;
@@ -325,7 +345,7 @@ final class SourceView extends JPanel {
         }
     }
 
-    private void hidePopup() {
+    void hidePopup() {
         popupHide.stop();
         if (popup != null) {
             popup.hide();
