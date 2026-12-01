@@ -47,6 +47,9 @@ Not gated, no engine change. Tests: `SourceViewTest`, `DebuggerPanelTest`.
 - While paused, the mouse over a variable of the source shows its value in a tooltip, as in Chrome: the identifier
   with the member accesses before it (`obj.prop` over `prop` of `obj.prop.leaf`), evaluated in the selected frame;
   not an optional chain or a computed member, which could mean another thing, nor a keyword other than `this`.
+- An object under the mouse is shown in a popup, as a tree that opens like the Scope pane's, one level opened (its
+  tooltip was one line, `v: Object`). The popup stays while the mouse is on its expression or in it, and goes a
+  moment after the mouse left both, or at the next pause or resume.
 - The context menu of the source has **Add to Watches**, for the selected text.
 - The debugger's columns start at shares of its width: the scripts at 15% (at least 120 pixels), the sidebar at 25%
   (at least 220), the source the rest. The source had 560 pixels and the sidebar all the rest, which in a wide

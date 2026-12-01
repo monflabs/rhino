@@ -15,6 +15,7 @@ import org.monflabs.mozilla.debugger.ui.model.Breakpoint;
 import org.monflabs.mozilla.debugger.ui.model.CallFrame;
 import org.monflabs.mozilla.debugger.ui.model.ConsoleEntry;
 import org.monflabs.mozilla.debugger.ui.model.DebugSession;
+import org.monflabs.mozilla.debugger.ui.model.PropertyEntry;
 import org.monflabs.mozilla.debugger.ui.model.RemoteValue;
 import org.monflabs.mozilla.debugger.ui.model.ScriptInfo;
 
@@ -71,7 +72,7 @@ public final class PanelFactory {
                 new SourceView.Inspector() {
                     @Override
                     public void evaluate(
-                            final String expression, final Consumer<String> whenReady) {
+                            final String expression, final Consumer<RemoteValue> whenReady) {
                         // only while paused: running, a getter would run in the global scope
                         if (session.pauseState() == null) {
                             whenReady.accept(null);
@@ -86,9 +87,15 @@ public final class PanelFactory {
                                                                         error != null
                                                                                 ? null
                                                                                 : (value == null
-                                                                                        ? "undefined"
-                                                                                        : value
-                                                                                                .display()))));
+                                                                                        ? RemoteValue
+                                                                                                .UNDEFINED
+                                                                                        : value))));
+                    }
+
+                    @Override
+                    public void fetch(
+                            final String objectId, final Consumer<List<PropertyEntry>> whenReady) {
+                        session.properties(objectId).thenAccept(whenReady);
                     }
 
                     @Override

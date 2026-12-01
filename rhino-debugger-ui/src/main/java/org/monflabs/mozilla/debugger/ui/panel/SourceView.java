@@ -8,15 +8,23 @@ package org.monflabs.mozilla.debugger.ui.panel;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Point;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.io.InputStream;
 import java.util.List;
 import java.util.function.Consumer;
+import javax.swing.JComponent;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.Popup;
+import javax.swing.PopupFactory;
+import javax.swing.Timer;
 import javax.swing.ToolTipManager;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
@@ -30,6 +38,7 @@ import org.fife.ui.rtextarea.IconRowEvent;
 import org.fife.ui.rtextarea.IconRowListener;
 import org.fife.ui.rtextarea.RTextScrollPane;
 import org.monflabs.mozilla.debugger.ui.model.Breakpoint;
+import org.monflabs.mozilla.debugger.ui.model.RemoteValue;
 
 /**
  * One script's source, read only, with a breakpoint gutter and an execution pointer - the centre of
@@ -42,15 +51,15 @@ final class SourceView extends JPanel {
     private static final long serialVersionUID = 1L;
 
     /** What the view asks of the paused debugger: the values under the mouse, and new watches. */
-    interface Inspector {
+    interface Inspector extends PropertyTree.PropertySupplier {
         /**
          * Evaluates an expression in the selected frame of the pause.
          *
          * @param expression the expression
-         * @param whenReady receives its value as shown, or null when there is none (not paused, or
-         *     the expression failed), on the ui thread
+         * @param whenReady receives its value, or null when there is none (not paused, or the
+         *     expression failed), on the ui thread
          */
-        void evaluate(String expression, Consumer<String> whenReady);
+        void evaluate(String expression, Consumer<RemoteValue> whenReady);
 
         /**
          * @param expression an expression to watch
@@ -81,8 +90,16 @@ final class SourceView extends JPanel {
     /** The expression under the mouse, and its value once evaluated (null until then). */
     private String hoverExpression;
 
-    private String hoverValue;
+    private RemoteValue hoverValue;
     private int hoverRequest;
+
+    /** The popup that shows an object under the mouse as a tree, and what it shows. */
+    private transient Popup popup;
+
+    private transient JComponent popupContent;
+    private transient PropertyTree popupTree;
+    private String popupExpression;
+    private final transient Timer popupHide = new Timer(POPUP_GRACE_MS, e -> hidePopup());
 
     SourceView(
             final String url,
@@ -111,6 +128,23 @@ final class SourceView extends JPanel {
                     }
                 };
         ToolTipManager.sharedInstance().registerComponent(area);
+        popupHide.setRepeats(false);
+        area.addMouseMotionListener(
+                new MouseMotionAdapter() {
+                    @Override
+                    public void mouseMoved(final MouseEvent e) {
+                        hoverMoved(e);
+                    }
+                });
+        area.addMouseListener(
+                new MouseAdapter() {
+                    @Override
+                    public void mouseExited(final MouseEvent e) {
+                        if (popupContent != null && !popupHide.isRunning()) {
+                            popupHide.restart();
+                        }
+                    }
+                });
         area.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT);
         area.setCodeFoldingEnabled(true);
         area.setBracketMatchingEnabled(true);
@@ -189,6 +223,7 @@ final class SourceView extends JPanel {
         hoverExpression = null;
         hoverValue = null;
         hoverRequest++;
+        hidePopup();
     }
 
     /** The selected text as an expression to watch, or null when there is none. */
@@ -210,7 +245,10 @@ final class SourceView extends JPanel {
             return null;
         }
         if (expression.equals(hoverExpression)) {
-            return hoverValue == null ? null : expression + ": " + hoverValue;
+            // an object is shown by its popup
+            return hoverValue == null || hoverValue.expandable()
+                    ? null
+                    : expression + ": " + hoverValue.display();
         }
         hoverExpression = expression;
         hoverValue = null;
@@ -223,6 +261,10 @@ final class SourceView extends JPanel {
                         return;
                     }
                     hoverValue = value;
+                    if (value.expandable()) {
+                        showPopup(expression, value, point);
+                        return;
+                    }
                     // asks again, now that the value is here: the tooltip shows it
                     ToolTipManager.sharedInstance()
                             .mouseMoved(
@@ -238,6 +280,81 @@ final class SourceView extends JPanel {
                 });
         return null;
     }
+
+    /**
+     * Shows an object under the mouse as a tree that opens like the Scope pane's, below the line.
+     * It stays while the mouse is on its expression or in it, and goes a moment after the mouse
+     * left both.
+     */
+    private void showPopup(final String expression, final RemoteValue value, final Point point) {
+        hidePopup();
+        popupExpression = expression;
+        popupTree = new PropertyTree(inspector);
+        popupTree.setRows(
+                List.of(
+                        new PropertyTree.Row(
+                                expression, expression + ": " + value.display(), value)));
+        popupTree.openFirstTime(expression);
+        final JScrollPane scroll = new JScrollPane(popupTree.tree);
+        scroll.setPreferredSize(new Dimension(POPUP_WIDTH, POPUP_HEIGHT));
+        final MouseAdapter keep =
+                new MouseAdapter() {
+                    @Override
+                    public void mouseEntered(final MouseEvent e) {
+                        popupHide.stop();
+                    }
+
+                    @Override
+                    public void mouseExited(final MouseEvent e) {
+                        final Point inScroll =
+                                javax.swing.SwingUtilities.convertPoint(
+                                        e.getComponent(), e.getPoint(), scroll);
+                        if (!scroll.contains(inScroll)) {
+                            popupHide.restart();
+                        }
+                    }
+                };
+        scroll.addMouseListener(keep);
+        popupTree.tree.addMouseListener(keep);
+        popupContent = scroll;
+        if (area.isShowing()) {
+            final Point screen = new Point(point.x, point.y + area.getFont().getSize() + 6);
+            javax.swing.SwingUtilities.convertPointToScreen(screen, area);
+            popup = PopupFactory.getSharedInstance().getPopup(area, scroll, screen.x, screen.y);
+            popup.show();
+        }
+    }
+
+    private void hidePopup() {
+        popupHide.stop();
+        if (popup != null) {
+            popup.hide();
+        }
+        popup = null;
+        popupContent = null;
+        popupTree = null;
+        popupExpression = null;
+    }
+
+    // the mouse left the expression of the popup: it goes, unless the mouse reaches it
+    private void hoverMoved(final MouseEvent e) {
+        if (popupContent != null) {
+            if (popupExpression.equals(expressionAt(e.getPoint()))) {
+                popupHide.stop();
+            } else if (!popupHide.isRunning()) {
+                popupHide.restart();
+            }
+        }
+    }
+
+    /** The rows of the object popup, or null when it is not shown: for the tests. */
+    List<String> popupRows() {
+        return popupTree == null ? null : popupTree.rows();
+    }
+
+    private static final int POPUP_WIDTH = 360;
+    private static final int POPUP_HEIGHT = 220;
+    private static final int POPUP_GRACE_MS = 400;
 
     /** The expression under a point of the text: an identifier, with the members before it. */
     String expressionAt(final Point point) {
